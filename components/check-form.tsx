@@ -334,7 +334,16 @@ export default function CheckForm({
                     <input type="number" min={0} value={Number(data[f.key]) || 0} onChange={(e) => set(f.key, Math.max(0, parseInt(e.target.value || "0", 10) || 0))} />
                   )}
                   {(f.type === "text" || f.type === "email") && (
-                    <input type={f.type} value={String(data[f.key] ?? "")} placeholder={f.placeholder} onChange={(e) => set(f.key, e.target.value)} />
+                    <input
+                      type={f.type === "email" ? "text" : f.type}
+                      inputMode={f.type === "email" ? "email" : undefined}
+                      autoComplete={f.type === "email" ? "email" : undefined}
+                      dir={f.type === "email" ? "ltr" : undefined}
+                      style={f.type === "email" ? { textAlign: "right" } : undefined}
+                      value={String(data[f.key] ?? "")}
+                      placeholder={f.placeholder}
+                      onChange={(e) => set(f.key, e.target.value)}
+                    />
                   )}
                 </div>
               ))}
