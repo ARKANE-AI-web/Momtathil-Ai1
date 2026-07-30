@@ -33,8 +33,8 @@ export default function DashboardPage() {
     setLoading(true);
     try {
       const res = await fetch(`/api/dashboard?contact=${encodeURIComponent(e)}`);
-      const json = await res.json();
-      if (!res.ok) throw new Error(json.error || "تعذّر جلب المنشآت");
+      const json = await res.json().catch(() => null) as any;
+      if (!res.ok || !json) throw new Error(json?.error || "تعذّر جلب المنشآت — حاول بعد قليل");
       setBusinesses(json.businesses ?? []);
     } catch (err) {
       setError(err instanceof Error ? err.message : "حدث خطأ غير متوقع");
