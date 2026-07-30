@@ -32,8 +32,8 @@ export default function RecheckPage() {
     setLoading(true);
     try {
       const res = await fetch(`/api/report/${encodeURIComponent(rid.trim())}?token=${encodeURIComponent(tok.trim())}`);
-      const json = await res.json();
-      if (!res.ok) throw new Error(json.error || "تعذّر جلب التقرير");
+      const json = await res.json().catch(() => null) as any;
+      if (!res.ok || !json) throw new Error(json?.error || "تعذّر جلب التقرير — تحقق من المعرّف والرمز");
       if (!json.answers || !Object.keys(json.answers).length) throw new Error("لا توجد إجابات محفوظة لهذا التقرير");
       setOldReport({
         reportId: json.reportId,
