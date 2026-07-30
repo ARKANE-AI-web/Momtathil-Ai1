@@ -75,7 +75,9 @@ export default function ReportPage() {
         : "تعذّر تحميل التقرير"
       );
     }
-    return (await res.json()) as PaidResponse;
+    const json = await res.json().catch(() => null);
+    if (!json) throw new Error("تعذّر تحميل التقرير");
+    return json as PaidResponse;
   }, [id, token]);
 
   useEffect(() => {
@@ -112,8 +114,8 @@ export default function ReportPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ reportId: id, token }),
       });
-      const json = await res.json();
-      if (!res.ok || !json.url) throw new Error(json.error || "تعذّر إنشاء عملية الدفع");
+      const json = await res.json().catch(() => null) as any;
+      if (!res.ok || !json?.url) throw new Error(json?.error || "تعذّر إنشاء عملية الدفع — حاول بعد قليل");
       window.location.href = json.url;
     } catch (e) {
       setPayErr(e instanceof Error ? e.message : "تعذّر إنشاء عملية الدفع");
@@ -130,8 +132,8 @@ export default function ReportPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ token }),
       });
-      const json = await res.json();
-      if (!res.ok) throw new Error(json.error || "تعذّرت إعادة الإرسال");
+      const json = await res.json().catch(() => null) as any;
+      if (!res.ok || !json) throw new Error(json?.error || "تعذّرت إعادة الإرسال — حاول بعد قليل");
       setResendMsg(`✓ أُعيد إرسال التقرير إلى ${json.to}`);
     } catch (e) {
       setResendMsg(e instanceof Error ? e.message : "تعذّرت إعادة الإرسال");
