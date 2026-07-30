@@ -62,7 +62,11 @@ export default function DashboardPage() {
               <div className="field span">
                 <label>البريد الإلكتروني</label>
                 <input
-                  type="email"
+                  type="text"
+                  inputMode="email"
+                  autoComplete="email"
+                  dir="ltr"
+                  style={{ textAlign: "right" }}
                   value={email}
                   placeholder="name@example.com"
                   onChange={(e) => setEmail(e.target.value)}
