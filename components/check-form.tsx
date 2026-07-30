@@ -285,8 +285,8 @@ export default function CheckForm({
         }),
         new Promise((r) => setTimeout(r, 500 * PROC_LOGS.length + 400)),
       ]);
-      const json = await res.json();
-      if (!res.ok) throw new Error(json.error || "تعذّر إصدار النتيجة");
+      const json = await res.json().catch(() => null) as any;
+      if (!res.ok || !json) throw new Error(json?.error || "تعذّر إتمام الفحص الآن — الخدمة قيد التجهيز، حاول بعد قليل");
       if (onSubmitted) {
         onSubmitted(json);
         return;
