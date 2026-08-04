@@ -83,6 +83,9 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ reportId, token: accessToken, ...baseResponse });
     } catch (saveError) {
       console.error("analyze: save failed, returning engine result anyway:", saveError);
+      const __k = process.env.SUPABASE_SERVICE_ROLE_KEY ?? "";
+      const __u = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
+      console.error(`analyze diag: keyPrefix=${__k.slice(0, 12)} keyLen=${__k.length} urlSet=${__u.slice(0, 45)}`);
       return NextResponse.json({ ...baseResponse, saved: false });
     }
   } catch (e) {
