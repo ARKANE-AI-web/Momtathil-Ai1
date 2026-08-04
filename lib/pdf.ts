@@ -423,6 +423,7 @@ export async function htmlToPdf(html: string): Promise<Buffer> {
   let args: string[] = ["--no-sandbox", "--disable-setuid-sandbox", "--disable-dev-shm-usage"];
 
   if (process.env.VERCEL) {
+    chromium.setGraphicsMode = false; // لا حاجة لـ WebGL في توليد PDF — أخف وأقل أعطالاً
     executablePath = await chromium.executablePath();
     args = chromium.args;
   } else {
@@ -432,10 +433,12 @@ export async function htmlToPdf(html: string): Promise<Buffer> {
     }) ?? null;
     if (!executablePath) {
       // لا يوجد كروم محلي — جرّب حزمة sparticuz كحل أخير
+      chromium.setGraphicsMode = false;
       executablePath = await chromium.executablePath();
       args = chromium.args;
     }
   }
+  if (!executablePath) throw new Error("chromium executable not found");
 
   const browser = await puppeteer.launch({
     args,
@@ -445,8 +448,15 @@ export async function htmlToPdf(html: string): Promise<Buffer> {
 
   try {
     const page = await browser.newPage();
-    await page.setContent(html, { waitUntil: ["load", "networkidle0"], timeout: 45000 });
-    try { await page.evaluateHandle("document.fonts.ready"); } catch { /* اختياري */ }
+    // load يكفي لتحميل CSS — networkidle0 قد يعلّق التوليد كاملاً لو بطأت الشبكة
+    await page.setContent(html, { waitUntil: "load", timeout: 30000 });
+    // انتظار الخطوط العربية بحد أقصى 15 ثانية — تأخرها لا يُسقط توليد الملف
+    try {
+      await Promise.race([
+        page.evaluate(() => document.fonts.ready),
+        new Promise((resolve) => setTimeout(resolve, 15000)),
+      ]);
+    } catch { /* اختياري */ }
     const pdf = await page.pdf({
       format: "A4",
       printBackground: true,
