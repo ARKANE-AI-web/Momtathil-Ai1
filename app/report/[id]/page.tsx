@@ -282,6 +282,10 @@ export default function ReportPage() {
         {paying ? "جارٍ تحويلك للدفع…" : "افتح التقرير الآن"}
       </button>
       {payErr && <div className="pw-error">{payErr}</div>}
+      <div className="pw-verify">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3l7 4v5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V7l7-4z" stroke="#9C7B3A" strokeWidth="1.6" strokeLinejoin="round"/><path d="M9 12l2 2 4-4" stroke="#178A57" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/></svg>
+        <span>متجر موثّق لدى المركز السعودي للأعمال · رقم التوثيق <b className="num">0000314992</b> · س.ت <b className="num">7054904631</b></span>
+      </div>
       <div className="pw-guard">دفع آمن عبر ميسّر · ضمان استرجاع خلال ٧ أيام</div>
     </div>
   );

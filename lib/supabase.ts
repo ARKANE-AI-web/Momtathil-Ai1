@@ -213,6 +213,94 @@ export async function markReportPaid(id: string, paymentId: string): Promise<voi
   if (r) memReports.set(id, { ...r, payment_status: "paid", payment_id: paymentId });
 }
 
+/* ── إحصاءات لوحة الأدمن — سيرفر فقط، تُستدعى بعد التحقق من مفتاح الأدمن ── */
+
+export interface AdminRecentSale {
+  business: string;
+  activity: string;
+  score: number | null;
+  created_at: string | null;
+}
+
+export interface AdminStats {
+  totalLeads: number;
+  totalReports: number;
+  paidReports: number;
+  unpaidReports: number;
+  recentSales: AdminRecentSale[];
+}
+
+/** أرقام حقيقية من قاعدة البيانات فقط — لا قيم افتراضية ولا مختلقة */
+export async function getAdminStats(): Promise<AdminStats> {
+  const sb = getSupabase();
+  if (sb) {
+    const count = async (table: string, filter?: { col: string; val: string }) => {
+      let q = sb.from(table).select("id", { count: "exact", head: true });
+      if (filter) q = q.eq(filter.col, filter.val);
+      const { count: c, error } = await q;
+      if (error) throw new Error(`${table} count failed: ${error.message}`);
+      return c ?? 0;
+    };
+
+    const [totalLeads, totalReports, paidReports] = await Promise.all([
+      count("leads"),
+      count("reports"),
+      count("reports", { col: "payment_status", val: "paid" }),
+    ]);
+
+    // آخر 10 مبيعات مؤكدة
+    const { data: paidRows, error: paidErr } = await sb
+      .from("reports")
+      .select("business_id, report_data, created_at")
+      .eq("payment_status", "paid")
+      .order("created_at", { ascending: false })
+      .limit(10);
+    if (paidErr) throw new Error(`recent sales failed: ${paidErr.message}`);
+
+    const bizIds = Array.from(new Set((paidRows ?? []).map((r) => r.business_id).filter(Boolean))) as string[];
+    const bizMap = new Map<string, { business_name: string; activity: string }>();
+    if (bizIds.length) {
+      const { data: bizRows } = await sb.from("businesses").select("id, business_name, activity").in("id", bizIds);
+      (bizRows ?? []).forEach((b) => bizMap.set(b.id, { business_name: b.business_name, activity: b.activity }));
+    }
+
+    const recentSales: AdminRecentSale[] = (paidRows ?? []).map((r) => {
+      const biz = r.business_id ? bizMap.get(r.business_id) : undefined;
+      const rd = (r.report_data ?? {}) as { businessName?: string; score?: number; answers?: { activity?: string } };
+      return {
+        business: biz?.business_name ?? rd.businessName ?? "—",
+        activity: biz?.activity ?? rd.answers?.activity ?? "—",
+        score: typeof rd.score === "number" ? rd.score : null,
+        created_at: r.created_at ?? null,
+      };
+    });
+
+    return { totalLeads, totalReports, paidReports, unpaidReports: totalReports - paidReports, recentSales };
+  }
+
+  // مخزن الذاكرة — التطوير المحلي فقط
+  const reports = Array.from(memReports.values());
+  const paid = reports.filter((r) => r.payment_status === "paid")
+    .sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)));
+  const recentSales: AdminRecentSale[] = paid.slice(0, 10).map((r) => {
+    const biz = r.business_id ? memBusinesses.get(r.business_id) : undefined;
+    const rd = (r.report_data ?? {}) as { businessName?: string; score?: number };
+    return {
+      business: biz?.business_name ?? rd.businessName ?? "—",
+      activity: biz?.activity ?? "—",
+      score: typeof rd.score === "number" ? rd.score : null,
+      created_at: r.created_at ?? null,
+    };
+  });
+  return {
+    totalLeads: memLeads.size,
+    totalReports: reports.length,
+    paidReports: paid.length,
+    unpaidReports: reports.length - paid.length,
+    recentSales,
+  };
+}
+
 export interface BusinessWithLatest {
   id: string;
   business_name: string;

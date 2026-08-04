@@ -53,7 +53,7 @@ export function buildReportEmailHtml(p: ReportEmailPayload): string {
     <div style="color:#8A978F;font-size:10.5px;line-height:1.8;text-align:center;margin-top:16px;padding:0 8px;">
       هذا التقرير أداة دعم قرار إرشادية، وليس شهادة رسمية ولا صادراً عن جهة حكومية.<br>
       تُحذف بيانات تقريرك تلقائياً بعد 30 يوماً من إصداره.<br>
-      صادر عن: ARKANE AI
+      صادر عن: مؤسسة فيصل ناصر عسيري (ARKANE AI) · س.ت ${process.env.BUSINESS_REGISTRATION_NUMBER?.trim() || "7054904631"} · موثّق في المركز السعودي للأعمال — رقم التوثيق ${process.env.BUSINESS_AUTH_NUMBER?.trim() || "0000314992"}
     </div>
   </div>
 </body>

@@ -9,23 +9,39 @@ import { buildReportHtml, htmlToPdf, PdfReportData } from "@/lib/pdf";
 export const runtime = "nodejs";
 export const maxDuration = 60;
 
-/** تحقق HMAC-SHA256 من توقيع الإشعار عند ضبط MOYASAR_WEBHOOK_SECRET */
-function verifySignature(rawBody: string, req: NextRequest): boolean {
+/**
+ * التحقق من هوية مرسل الإشعار عند ضبط MOYASAR_WEBHOOK_SECRET:
+ * 1) آلية ميسّر الرسمية: secret_token داخل جسم الإشعار (مقارنة timing-safe)
+ * 2) بديل: توقيع sha256(secret + rawBody) في الترويسة
+ * الطبقة الثانية دائماً: إعادة جلب العملية من API ميسّر والتأكد من paid + المبلغ.
+ */
+function verifySender(rawBody: string, req: NextRequest, parsed: any): boolean {
   const secret = process.env.MOYASAR_WEBHOOK_SECRET;
   if (!secret) {
     console.warn("webhook: MOYASAR_WEBHOOK_SECRET غير مضبوط — متابعة بالتحقق المستقل فقط");
     return true;
   }
+  const expected = Buffer.from(secret, "utf8");
+
+  const token = parsed?.secret_token;
+  if (typeof token === "string" && token) {
+    const provided = Buffer.from(token, "utf8");
+    if (provided.length === expected.length && timingSafeEqual(provided, expected)) return true;
+  }
+
   const signature =
     req.headers.get("x-moyasar-signature") ??
     req.headers.get("moyasar-signature") ??
     req.headers.get("x-signature") ??
     "";
-  if (!signature) return false;
-  const expected = createHash("sha256").update(secret + rawBody).digest("hex");
-  const a = Buffer.from(signature.replace(/^sha256=/, ""), "utf8");
-  const b = Buffer.from(expected, "utf8");
-  return a.length === b.length && timingSafeEqual(a, b);
+  if (signature) {
+    const expectedHex = createHash("sha256").update(secret + rawBody).digest("hex");
+    const a = Buffer.from(signature.replace(/^sha256=/, ""), "utf8");
+    const b = Buffer.from(expectedHex, "utf8");
+    if (a.length === b.length && timingSafeEqual(a, b)) return true;
+  }
+
+  return false;
 }
 
 /**
@@ -50,11 +66,16 @@ export async function POST(req: NextRequest) {
 
   try {
     const rawBody = await req.text();
-    if (!verifySignature(rawBody, req)) {
+    let body: any = null;
+    try {
+      body = JSON.parse(rawBody || "null");
+    } catch {
+      return NextResponse.json({ error: "invalid json" }, { status: 400 });
+    }
+    if (!verifySender(rawBody, req, body)) {
       return NextResponse.json({ error: "invalid signature" }, { status: 401 });
     }
 
-    const body = JSON.parse(rawBody || "null");
     const type: string | undefined = body?.type;
     const d = body?.data ?? body;
 

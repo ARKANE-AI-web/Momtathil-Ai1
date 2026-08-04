@@ -3,10 +3,17 @@ import Link from "next/link";
 const TICKS = Array.from({ length: 60 }, (_, i) => i * 6);
 
 export default function LandingPage() {
-  const authNumber = process.env.BUSINESS_AUTH_NUMBER?.trim() || "";
+  const authNumber = process.env.BUSINESS_AUTH_NUMBER?.trim() || "0000314992";
+  const crNumber = process.env.BUSINESS_REGISTRATION_NUMBER?.trim() || "7054904631";
 
   return (
     <>
+      {/* شريط التوثيق العلوي */}
+      <div className="verify-strip"><div className="verify-strip-in">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3l7 4v5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V7l7-4z" stroke="#C9A55E" strokeWidth="1.6" strokeLinejoin="round"/><path d="M9 12l2 2 4-4" stroke="#15A07C" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/></svg>
+        <span>متجر موثّق لدى المركز السعودي للأعمال · رقم التوثيق <b className="num">{authNumber}</b> · س.ت <b className="num">{crNumber}</b></span>
+      </div></div>
+
       {/* NAV */}
       <nav className="nav"><div className="nav-in">
         <div className="brand">
@@ -183,7 +190,7 @@ export default function LandingPage() {
               <svg className="l-ab-seal" viewBox="0 0 40 40" fill="none"><circle cx="20" cy="20" r="18" stroke="#C9A55E" strokeWidth="1.5" strokeDasharray="3 3"/><path d="M14 20.5l4 4 8-9" stroke="#E3C892" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"/></svg>
               <div>
                 <div className="l-ab-title">موثّق في المركز السعودي للأعمال</div>
-                <div className="l-ab-num">{authNumber ? <>رقم التوثيق: <span className="num">{authNumber}</span></> : "رقم التوثيق: يُعرض هنا فور اكتمال التسجيل"}</div>
+                <div className="l-ab-num">رقم التوثيق: <span className="num">{authNumber}</span> · السجل التجاري: <span className="num">{crNumber}</span></div>
               </div>
             </div>
           </div>
@@ -232,6 +239,7 @@ export default function LandingPage() {
       <footer className="foot"><div className="foot-in">
         <div className="brand" style={{ fontSize: "1rem" }}>مُمتثِل <span className="ai">AI</span> — من <b style={{ color: "var(--brass-soft)", fontWeight: 700 }}>ARKANE&nbsp;AI</b></div>
         <div>الشروط · سياسة الخصوصية · واتساب: <span className="num" dir="ltr">+966 56 583 3185</span></div>
+        <div className="foot-legal">مؤسسة فيصل ناصر عسيري · سجل تجاري <span className="num">{crNumber}</span> · موثّق في المركز السعودي للأعمال — شهادة توثيق التجارة الإلكترونية رقم <span className="num">{authNumber}</span></div>
       </div></footer>
 
       <a className="wa-btn" href="https://wa.me/966565833185" target="_blank" aria-label="تواصل واتساب">
