@@ -74,3 +74,8 @@ select cron.schedule(
   '0 3 * * *',
   $$select public.delete_expired_data()$$
 );
+
+--- صلاحيات الجداول لدور service_role (بدونها يرفض Postgres الكتابة: permission denied for table)
+grant all on public.leads to service_role;
+grant all on public.businesses to service_role;
+grant all on public.reports to service_role;

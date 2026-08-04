@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getSecureReport } from "@/lib/supabase";
+import { getSecureReport, setReportInvoiceRef } from "@/lib/supabase";
 import { createInvoice, isMoyasarConfigured } from "@/lib/moyasar";
 import { rateLimit, clientIp } from "@/lib/rate-limit";
 
@@ -46,6 +46,13 @@ export async function POST(req: NextRequest) {
     }
 
     const invoice = await createInvoice(reportId, report.access_token);
+    // تخزين مرجع الفاتورة ليتمكن /api/verify-payment من سؤال ميسّر عنها عند العودة.
+    // فشل التخزين لا يمنع الدفع — يبقى الـ webhook مساراً عاملاً.
+    try {
+      await setReportInvoiceRef(reportId, invoice.id);
+    } catch (refErr) {
+      console.error("checkout: invoice ref store failed:", refErr);
+    }
     return NextResponse.json({ url: invoice.url, invoiceId: invoice.id });
   } catch (e) {
     console.error("checkout error:", e);

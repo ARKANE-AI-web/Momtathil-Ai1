@@ -199,6 +199,31 @@ export async function getSecureReport(id: string, token: string | null): Promise
   return { ok: true, report };
 }
 
+/** بادئة تمييز مرجع الفاتورة المخزَّن مؤقتاً في payment_id قبل الدفع */
+export const INVOICE_REF_PREFIX = "invoice:";
+
+/**
+ * تخزين معرّف فاتورة ميسّر في التقرير غير المدفوع (بصيغة invoice:<id>)
+ * حتى يتمكن مسار التحقق عند العودة من سؤال ميسّر عنها مباشرة.
+ * عند تأكيد الدفع يستبدل markReportPaid القيمة بمعرّف عملية الدفع الحقيقي.
+ */
+export async function setReportInvoiceRef(id: string, invoiceId: string): Promise<void> {
+  const sb = getSupabase();
+  if (sb) {
+    const { error } = await sb
+      .from("reports")
+      .update({ payment_id: INVOICE_REF_PREFIX + invoiceId })
+      .eq("id", id)
+      .eq("payment_status", "unpaid");
+    if (error) throw new Error(`reports invoice-ref update failed: ${error.message}`);
+    return;
+  }
+  const r = memReports.get(id);
+  if (r && r.payment_status === "unpaid") {
+    memReports.set(id, { ...r, payment_id: INVOICE_REF_PREFIX + invoiceId });
+  }
+}
+
 export async function markReportPaid(id: string, paymentId: string): Promise<void> {
   const sb = getSupabase();
   if (sb) {

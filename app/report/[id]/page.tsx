@@ -86,12 +86,22 @@ export default function ReportPage() {
       .then(async (d) => {
         if (!alive) return;
         setData(d);
-        // عائد من بوابة الدفع؟ نستطلع الـ webhook حتى يؤكد الدفع (لا نثق ببيانات المتصفح)
+        // عائد من بوابة الدفع؟ لا ننتظر الـ webhook فقط — نطلب من السيرفر أن يسأل ميسّر
+        // مباشرة ويؤكد الدفع (التحقق سيرفر↔ميسّر، لا نثق بأي حالة من المتصفح)
         if (searchParams.get("payment") === "return" && d.payment_status !== "paid") {
+          const verify = async () => {
+            await fetch("/api/verify-payment", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ reportId: id, token }),
+            }).catch(() => null);
+          };
+          void verify();
           let tries = 0;
           pollRef.current = setInterval(async () => {
             tries++;
             try {
+              if (tries % 3 === 1) await verify();
               const nd = await load();
               if (!alive) return;
               setData(nd);

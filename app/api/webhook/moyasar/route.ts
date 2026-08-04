@@ -1,10 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createHash, timingSafeEqual } from "crypto";
-import { getReportInternal, markReportPaid } from "@/lib/supabase";
 import { fetchInvoice, fetchPayment, isMoyasarConfigured, REPORT_PRICE_HALALAS } from "@/lib/moyasar";
+import { markPaidAndSendEmail } from "@/lib/fulfill";
 import { rateLimit, clientIp } from "@/lib/rate-limit";
-import { sendReportEmail } from "@/lib/mailer";
-import { buildReportHtml, htmlToPdf, PdfReportData } from "@/lib/pdf";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -46,7 +44,8 @@ function verifySender(rawBody: string, req: NextRequest, parsed: any): boolean {
 
 /**
  * POST /api/webhook/moyasar
- * الطريقة الوحيدة لفتح التقرير: إشعار من ميسّر + تحقق مستقل بإعادة جلب العملية
+ * أحد مسارَي فتح التقرير: إشعار من ميسّر + تحقق مستقل بإعادة جلب العملية
+ * (المسار الاحتياطي الثاني: /api/verify-payment عند عودة العميل من البوابة)
  * من API ميسّر مباشرة والتأكد من status=paid والمبلغ الصحيح.
  * لا يُعتمد على أي بيانات من المتصفح إطلاقاً.
  */
@@ -117,36 +116,8 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ ignored: true, reason: "no report_id in metadata" });
     }
 
-    await markReportPaid(reportId, verifiedPaymentId as string);
-    console.log(`report ${reportId} marked paid via payment ${verifiedPaymentId}`);
-
-    // إرسال بريد التقرير — أي فشل يُسجَّل فقط ولا يؤثر في نجاح الـ webhook
-    try {
-      const report = await getReportInternal(reportId);
-      const rd = (report?.report_data ?? {}) as PdfReportData;
-      const to = String(rd.answers?.email ?? "").trim();
-      if (report && to) {
-        const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/$/, "");
-        const reportUrl = `${siteUrl}/report/${report.id}?token=${report.access_token}`;
-        let pdfBuffer: Buffer | undefined;
-        try {
-          pdfBuffer = await htmlToPdf(buildReportHtml(rd, report.id));
-        } catch (pdfErr) {
-          console.error("webhook: PDF attach failed, sending without attachment:", pdfErr);
-        }
-        await sendReportEmail({
-          to,
-          businessName: String(rd.businessName ?? rd.answers?.businessName ?? "منشأتك"),
-          score: rd.score ?? 0,
-          violationsCount: rd.violations?.length ?? 0,
-          reportUrl,
-          pdfBuffer,
-          pdfFilename: "تقرير-الامتثال-ممتثل-AI.pdf",
-        });
-      }
-    } catch (mailErr) {
-      console.error("webhook: report email failed:", mailErr);
-    }
+    // التأكيد المشترك: تعليم مدفوع + إرسال البريد (فشل البريد لا يؤثر في نجاح الـ webhook)
+    await markPaidAndSendEmail(reportId, verifiedPaymentId as string);
 
     return NextResponse.json({ ok: true });
   } catch (e) {
