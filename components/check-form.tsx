@@ -240,8 +240,11 @@ export interface AnalyzeTeaser {
   score: number;
   counts: Record<string, number>;
   violationsCount: number;
-  teaser: { severity: string; title: string }[];
+  /** الخطورة فقط — لا عناوين قبل الدفع */
+  teaser: { severity: string }[];
 }
+
+const SEV_AR_FORM: Record<string, string> = { critical: "حرجة", high: "عالية", medium: "متوسطة", low: "منخفضة" };
 
 export default function CheckForm({
   initialData,
@@ -396,7 +399,11 @@ export default function CheckForm({
           <div className="found">
             <div className="found-title">المخالفات المكتشفة ({inlineResult.violationsCount})</div>
             {inlineResult.teaser.map((t, i) => (
-              <div key={i} className="found-item"><span className={`sev-dot sev-${t.severity}`}></span>{t.title}</div>
+              <div key={i} className="found-item locked-item">
+                <span className={`sev-dot sev-${t.severity}`}></span>
+                <span className="lock-bar" aria-hidden="true"></span>
+                <span className="lock-lbl">🔒 مخالفة {SEV_AR_FORM[t.severity] ?? t.severity} — التفاصيل في التقرير المدفوع</span>
+              </div>
             ))}
           </div>
           <p className="privacy-note">هذه النتيجة لم تُحفظ — أعد الفحص لاحقاً للحصول على تقرير قابل للتحميل.</p>

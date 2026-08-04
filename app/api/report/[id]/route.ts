@@ -19,8 +19,8 @@ interface StoredReportData {
 /**
  * GET /api/report/[id]?token=...
  * رمز الوصول إلزامي: 403 دونه أو عند عدم مطابقته.
- * غير مدفوع → النتيجة المجانية فقط (مؤشر + عدد + أسماء الثغرات).
- * مدفوع (تم تأكيده عبر webhook ميسّر فقط) → التقرير الكامل.
+ * غير مدفوع → النتيجة المجانية فقط (مؤشر + عدد الثغرات وخطورتها — دون أسمائها إطلاقاً).
+ * مدفوع (تم تأكيده عبر webhook ميسّر فقط) → التقرير الكامل بالعناوين والتفاصيل.
  */
 export async function GET(req: NextRequest, { params }: { params: { id: string } }) {
   const token = req.nextUrl.searchParams.get("token");
@@ -44,7 +44,8 @@ export async function GET(req: NextRequest, { params }: { params: { id: string }
     score: rd.score ?? 0,
     counts,
     violationsCount: violations.length,
-    teaser: violations.map((v) => ({ severity: v.severity, title: v.title })),
+    // الخطورة فقط قبل الدفع — العناوين والتفاصيل تُرجَع مع violations الكاملة بعد الدفع فقط
+    teaser: violations.map((v) => ({ severity: v.severity })),
     // الإجابات تُرجَع لحامل الرمز لإعادة تعبئة النموذج في صفحة إعادة الفحص
     answers,
     meta: {

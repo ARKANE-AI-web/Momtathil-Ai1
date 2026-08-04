@@ -57,7 +57,8 @@ export async function POST(req: NextRequest) {
       score: result.score,
       counts: result.counts,
       violationsCount: result.violations.length,
-      teaser: result.violations.map((v) => ({ severity: v.severity, title: v.title })),
+      // الخطورة فقط — عناوين المخالفات لا تغادر السيرفر إطلاقاً قبل تأكيد الدفع
+      teaser: result.violations.map((v) => ({ severity: v.severity })),
     };
 
     // الحفظ منفصل عن النتيجة: فشله لا يمنع إرجاع نتيجة المحرّك (يُسجَّل فقط)

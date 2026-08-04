@@ -382,6 +382,12 @@ button{font-family:inherit; cursor:pointer; border:none; background:none}
 .sev-dot{width:10px; height:10px; border-radius:50%; flex:none}
 .sev-dot.sev-critical{background:var(--crit)} .sev-dot.sev-high{background:var(--high)}
 .sev-dot.sev-medium{background:var(--med)} .sev-dot.sev-low{background:var(--med)}
+
+/* عناصر مقفلة قبل الدفع — شريط مشوَّش بدل عنوان المخالفة */
+.locked-item .lock-bar{flex:1; max-width:190px; height:.72em; border-radius:6px; background:var(--ink); opacity:.14; filter:blur(2.5px)}
+.locked-item .lock-lbl{color:var(--text-faint); font-size:.8rem; white-space:nowrap}
+.found li .lock-bar{flex:1; max-width:220px; height:.72em; border-radius:6px; background:var(--ink); opacity:.14; filter:blur(2.5px); display:inline-block}
+.found li .lock-lbl{color:var(--text-faint); font-size:.8rem; white-space:nowrap}
 .sev-mini{font-size:.72rem; font-weight:700; color:var(--text-faint); margin-right:auto; flex:none}
 .fixed-tag{font-size:.72rem; font-weight:700; color:var(--pass); background:var(--pass-bg); padding:.15rem .5rem; border-radius:6px; margin-right:auto; flex:none}
 

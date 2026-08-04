@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useParams, useSearchParams } from "next/navigation";
 import Link from "next/link";
 
-interface TeaserViolation { severity: string; title: string }
+interface TeaserViolation { severity: string }
 interface ViolationFull {
   id: string; authority: string; title: string; severity: string;
   displayedFine: string; reference: string; sourceUrl: string;
@@ -191,11 +191,11 @@ export default function ReportPage() {
 
   const foundBlock = data && (
     <div className="rep-block">
-      <div className="rb-title"><span className="bar"></span> الثغرات المكتشفة <span style={{ fontSize: ".7rem", color: "var(--pass)", fontWeight: 700, marginRight: "auto" }}>مجاني</span></div>
+      <div className="rb-title"><span className="bar"></span> الثغرات المكتشفة <span style={{ fontSize: ".7rem", color: "var(--brass,#9C7B3A)", fontWeight: 700, marginRight: "auto" }}>🔒 التفاصيل في التقرير المدفوع</span></div>
       {data.violationsCount ? (
         <ul className="found">
           {data.teaser.map((v, i) => (
-            <li key={i}><span className="ix num">{i + 1}</span> <span className={`tag t-${v.severity}`}>{SEV_AR[v.severity] || v.severity}</span> {v.title}</li>
+            <li key={i}><span className="ix num">{i + 1}</span> <span className={`tag t-${v.severity}`}>{SEV_AR[v.severity] || v.severity}</span> <span className="lock-bar" aria-hidden="true"></span> <span className="lock-lbl">🔒 التفاصيل مقفلة</span></li>
           ))}
         </ul>
       ) : (

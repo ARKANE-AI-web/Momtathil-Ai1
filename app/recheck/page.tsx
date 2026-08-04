@@ -9,7 +9,7 @@ interface OldReport {
   token: string;
   score: number;
   counts: Record<string, number>;
-  teaser: { severity: string; title: string }[];
+  teaser: { severity: string }[];
   answers: CheckData;
 }
 
@@ -50,9 +50,10 @@ export default function RecheckPage() {
     }
   }
 
-  const fixed = oldReport && newResult
-    ? oldReport.teaser.filter((t) => !newResult.teaser.some((n) => n.title === t.title))
-    : [];
+  // المقارنة بالدرجة والأعداد فقط — عناوين المخالفات لا تُعرض قبل الدفع
+  const fixedCount = oldReport && newResult
+    ? Math.max(0, oldReport.teaser.length - newResult.violationsCount)
+    : 0;
 
   return (
     <>
@@ -121,24 +122,16 @@ export default function RecheckPage() {
               {newResult.score > oldReport.score && <span className="delta-up">▲ تحسّن المؤشر بمقدار {newResult.score - oldReport.score} نقطة</span>}
               {newResult.score < oldReport.score && <span className="delta-down">▼ تراجع المؤشر بمقدار {oldReport.score - newResult.score} نقطة</span>}
               {newResult.score === oldReport.score && <span>المؤشر ثابت دون تغيير</span>}
-              <span className="delta-fixed">✓ أُصلحت {fixed.length} مخالفة منذ الفحص السابق</span>
+              {fixedCount > 0 && <span className="delta-fixed">✓ انخفض عدد المخالفات بمقدار {fixedCount} منذ الفحص السابق</span>}
             </div>
-
-            {fixed.length > 0 && (
-              <div className="found cmp-fixed">
-                <div className="found-title">مخالفات أُصلحت ✓</div>
-                {fixed.map((t, i) => (
-                  <div key={i} className="found-item"><span className={`sev-dot sev-${t.severity}`}></span>{t.title}<span className="fixed-tag">أُصلحت</span></div>
-                ))}
-              </div>
-            )}
 
             <div className="found">
               <div className="found-title">المخالفات المتبقية ({newResult.violationsCount})</div>
               {newResult.teaser.map((t, i) => (
-                <div key={i} className="found-item">
-                  <span className={`sev-dot sev-${t.severity}`}></span>{t.title}
-                  <span className="sev-mini">{SEV_AR[t.severity] ?? t.severity}</span>
+                <div key={i} className="found-item locked-item">
+                  <span className={`sev-dot sev-${t.severity}`}></span>
+                  <span className="lock-bar" aria-hidden="true"></span>
+                  <span className="lock-lbl">🔒 مخالفة {SEV_AR[t.severity] ?? t.severity} — التفاصيل في التقرير المدفوع</span>
                 </div>
               ))}
               {newResult.teaser.length === 0 && <div className="found-item">✓ لا مخالفات متبقية — امتثال كامل في النطاق المفحوص</div>}
