@@ -451,3 +451,19 @@ button{font-family:inherit; cursor:pointer; border:none; background:none}
 .sales-table td{padding:9px 12px; border-bottom:1px solid var(--paper-line); color:var(--text-soft)}
 .sales-table tr:last-child td{border-bottom:none}
 .admin-note{font-size:.78rem; color:var(--text-faint); text-align:center; margin-top:18px}
+
+/* ─── الطباعة / حفظ PDF من المتصفح ─── */
+@media print {
+  @page { size: A4; margin: 12mm; }
+  * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+  body { background: #fff !important; }
+  .app-bar, .rep-actions, .share-note, .privacy-note, .resend-msg,
+  .flow, .flow-lbl, .paywall, .wait-box, .err-box { display: none !important; }
+  .fade { animation: none !important; opacity: 1 !important; }
+  .stage { max-width: none; padding: 0; }
+  .report { border: none; box-shadow: none; border-radius: 0; }
+  .rep-cover { border-radius: 0; }
+  .vcard, .ck-group, .road-step, .rep-block, .rep-cover { break-inside: avoid; }
+  /* وضع الملخص التنفيذي: الغلاف + الملخص فقط، دون تفاصيل المدفوع ولا قائمة الثغرات */
+  body.print-summary .premium-zone, body.print-summary .found-block { display: none !important; }
+}

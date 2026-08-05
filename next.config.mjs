@@ -28,10 +28,6 @@ const nextConfig = {
   reactStrictMode: true,
   // لا يُستخدم محسّن الصور إطلاقاً — تعطيله يغلق ثغرات Image Optimizer في فرع 14.x
   images: { unoptimized: true },
-  // حزم ثقيلة تعمل في السيرفر فقط — لا تُضمَّن في باندل المتصفح
-  experimental: {
-    serverComponentsExternalPackages: ["puppeteer-core", "@sparticuz/chromium"],
-  },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },

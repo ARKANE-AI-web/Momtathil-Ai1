@@ -152,6 +152,15 @@ export default function ReportPage() {
     }
   }
 
+  /** طباعة الملخص التنفيذي فقط: يخفي تفاصيل المدفوع مؤقتاً ثم يستدعي حوار الطباعة (حفظ PDF) */
+  function printSummary() {
+    document.body.classList.add("print-summary");
+    const cleanup = () => document.body.classList.remove("print-summary");
+    window.addEventListener("afterprint", cleanup, { once: true });
+    window.print();
+    setTimeout(cleanup, 1500); // احتياط لمتصفحات لا تطلق afterprint
+  }
+
   const paid = data?.payment_status === "paid";
   const waitingPayment = searchParams.get("payment") === "return" && !paid;
 
@@ -200,7 +209,7 @@ export default function ReportPage() {
   );
 
   const foundBlock = data && (
-    <div className="rep-block">
+    <div className="rep-block found-block">
       <div className="rb-title"><span className="bar"></span> الثغرات المكتشفة <span style={{ fontSize: ".7rem", color: "var(--brass,#9C7B3A)", fontWeight: 700, marginRight: "auto" }}>🔒 التفاصيل في التقرير المدفوع</span></div>
       {data.violationsCount ? (
         <ul className="found">
@@ -255,7 +264,7 @@ export default function ReportPage() {
     ));
 
     return (
-      <>
+      <div className="premium-zone">
         <div className="rep-block">
           <div className="rb-title"><span className="bar"></span> تفاصيل المخالفات والإجراءات</div>
           {vCards || <div className="empty-note">لا مخالفات لعرض تفاصيلها.</div>}
@@ -276,7 +285,7 @@ export default function ReportPage() {
           <div className="rb-title"><span className="bar"></span> إخلاء المسؤولية</div>
           <div className="disc">هذا التقرير أداة دعم قرار <b>إرشادية</b> مبنية على البيانات المُدخلة، وليس استشارة قانونية ولا شهادة رسمية ولا صادراً عن جهة حكومية. تعكس نتائجه الأنظمة المتوفرة في تاريخ الإصدار، والأنظمة عُرضة للتعديل. <b>نطاقات الغرامات استرشادية</b> ويجب التحقق منها لدى الجهات المختصة. لا تضمن المنصة تفادي المخالفات أو اجتياز التفتيش. تُحذف بيانات تقريرك تلقائياً بعد 30 يوماً من إصداره. © ARKANE AI.</div>
         </div>
-      </>
+      </div>
     );
   })();
 
@@ -341,8 +350,8 @@ export default function ReportPage() {
             <div className="rep-actions">
               {paid && (
                 <>
-                  <a className="btn btn-primary" href={`/api/report/${id}/pdf${tokQ}`} target="_blank" rel="noreferrer">⬇︎ تحميل التقرير PDF</a>
-                  <a className="btn btn-line" href={`/api/report/${id}/summary-pdf${tokQ}`} target="_blank" rel="noreferrer">⬇︎ ملخص تنفيذي (لبنك/مستثمر)</a>
+                  <button className="btn btn-primary" onClick={() => window.print()}>⬇︎ حفظ التقرير PDF / طباعة</button>
+                  <button className="btn btn-line" onClick={printSummary}>⬇︎ ملخص تنفيذي (لبنك/مستثمر)</button>
                   <a className="btn btn-line" href={`/api/report/${id}/badge${tokQ}`} target="_blank" rel="noreferrer">⬇︎ شارة الامتثال SVG</a>
                   <button className="btn btn-line" onClick={resend} disabled={resending}>
                     {resending ? "جارٍ الإرسال…" : "✉︎ أعد إرسال التقرير لبريدي"}

@@ -9,8 +9,6 @@ export interface ReportEmailPayload {
   score: number;
   violationsCount: number;
   reportUrl: string;
-  pdfBuffer?: Buffer;
-  pdfFilename?: string;
 }
 
 export const isMailConfigured = Boolean(process.env.RESEND_API_KEY && process.env.MAIL_FROM);
@@ -42,7 +40,7 @@ export function buildReportEmailHtml(p: ReportEmailPayload): string {
         <div style="color:#6B7B73;font-size:13px;margin-top:6px;">مؤشر الامتثال</div>
       </div>
       <div style="background:#FBF3EA;color:#8A5A1E;border-radius:10px;padding:12px;text-align:center;margin-top:16px;font-size:14px;font-weight:700;">
-        اكتشفنا ${p.violationsCount} مخالفة — التقرير الكامل مرفق بهذا البريد
+        اكتشفنا ${p.violationsCount} مخالفة — تقريرك الكامل في الرابط أدناه، واحفظ نسخة PDF من صفحة التقرير
       </div>
       <a href="${p.reportUrl}" style="display:block;background:#15A07C;color:#ffffff;text-decoration:none;text-align:center;border-radius:12px;padding:14px;margin-top:16px;font-weight:800;font-size:15px;">
         افتح تقريرك الكامل
@@ -67,9 +65,6 @@ export async function sendReportEmail(p: ReportEmailPayload): Promise<boolean> {
     return false;
   }
   try {
-    const attachments = p.pdfBuffer
-      ? [{ filename: p.pdfFilename || "momtathil-report.pdf", content: p.pdfBuffer.toString("base64") }]
-      : [];
     const res = await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: {
@@ -81,7 +76,6 @@ export async function sendReportEmail(p: ReportEmailPayload): Promise<boolean> {
         to: [p.to],
         subject: `تقرير امتثال ${p.businessName || "منشأتك"} جاهز — مُمتثِل AI`,
         html: buildReportEmailHtml(p),
-        ...(attachments.length ? { attachments } : {}),
       }),
     });
     if (!res.ok) {

@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSecureReport } from "@/lib/supabase";
 import { sendReportEmail } from "@/lib/mailer";
-import { buildReportHtml, htmlToPdf, PdfReportData } from "@/lib/pdf";
+import { PdfReportData } from "@/lib/pdf";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -35,21 +35,13 @@ export async function POST(req: NextRequest, { params }: { params: { id: string 
     const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/$/, "");
     const reportUrl = `${siteUrl}/report/${report.id}?token=${report.access_token}`;
 
-    let pdfBuffer: Buffer | undefined;
-    try {
-      pdfBuffer = await htmlToPdf(buildReportHtml(rd, report.id));
-    } catch (pdfErr) {
-      console.error("resend: PDF attach failed, sending without attachment:", pdfErr);
-    }
-
+    // ملف PDF يحفظه العميل من صفحة التقرير (طباعة/حفظ PDF) — البريد يحمل الرابط الآمن
     const sent = await sendReportEmail({
       to,
       businessName: String(rd.businessName ?? rd.answers?.businessName ?? "منشأتك"),
       score: rd.score ?? 0,
       violationsCount: rd.violations?.length ?? 0,
       reportUrl,
-      pdfBuffer,
-      pdfFilename: "تقرير-الامتثال-ممتثل-AI.pdf",
     });
 
     if (!sent) {
