@@ -74,10 +74,10 @@ export default function LandingPage() {
 
       {/* شريط الفهرس — proof */}
       <div className="l-index"><div className="l-index-in">
-        <div className="l-idx"><b className="num">+1,800</b><span>منشأة تم فحصها</span></div>
+        <div className="l-idx"><b className="num">80</b><span>قاعدة امتثال مفحوصة</span></div>
         <div className="l-idx"><b className="num">6</b><span>جهات تنظيمية مغطّاة</span></div>
         <div className="l-idx"><b>&lt; دقيقتين</b><span>لإصدار المؤشر</span></div>
-        <div className="l-idx"><b className="num">4.8/5</b><span>تقييم المستخدمين</span></div>
+        <div className="l-idx"><b className="num">199 ر.س</b><span>سعر ثابت بلا اشتراك</span></div>
       </div></div>
 
       {/* PROBLEM — أعلام الدلائل */}
@@ -134,23 +134,10 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* TESTIMONIALS — قسائم مقيدة */}
-      <section className="sec">
-        <div className="wrap">
-          <span className="l-tab l-tab-light">٠٤</span>
-          <div className="sec-head"><span className="eyebrow">تجارب</span><h2>أصحاب منشآت اكتشفوا ثغراتهم مبكراً</h2></div>
-          <div className="l-slips">
-            <div className="l-slip rev"><div className="stars">★★★★★</div><p>«طلع عندي ٤ ثغرات ما كنت أدري عنها، منها اللوحة والتأمينات. صلّحتها قبل ما يوصلني أي إنذار.»</p><div className="who"><span className="av">م</span><div><b>محمد الشهري</b><span>محل تجزئة · أبها</span></div></div></div>
-            <div className="l-slip rev"><div className="stars">★★★★★</div><p>«وفّر عليّ زيارة استشاري كاملة. المؤشر واضح والخطة عملية خطوة بخطوة.»</p><div className="who"><span className="av">ن</span><div><b>نوف القحطاني</b><span>صالون تجميل · الرياض</span></div></div></div>
-            <div className="l-slip rev"><div className="stars">★★★★★</div><p>«فحصت مطعمي وطلع فيه اشتراطات صحية ناقصة. التقرير جاني خلال دقائق فعلاً.»</p><div className="who"><span className="av">ع</span><div><b>عبدالله الغامدي</b><span>مطعم · خميس مشيط</span></div></div></div>
-          </div>
-        </div>
-      </section>
-
       {/* COVERAGE — سجل الجهات */}
       <section className="sec sec-soft" id="coverage">
         <div className="wrap">
-          <span className="l-tab l-tab-light">٠٥</span>
+          <span className="l-tab l-tab-light">٠٤</span>
           <div className="sec-head"><span className="eyebrow">نطاق التغطية</span><h2>ست جهات، فحص واحد</h2></div>
           <div className="l-ledger">
             <div className="l-row rev"><div className="l-row-ix">٠١</div><div className="l-row-head"><div className="auth">أمانة / بلدي</div><h3>الرخص والموقع</h3></div><ul><li>الرخصة البلدية واشتراطات النشاط</li><li>ترخيص لوحة المحل</li><li>شهادة الدفاع المدني</li><li>توثيق عقد الإيجار</li><li>الاشتراطات الصحية</li></ul></div>
@@ -166,7 +153,7 @@ export default function LandingPage() {
       {/* TRUST — لماذا تثق بهذا التقرير؟ */}
       <section className="l-trustsec" id="trust">
         <div className="wrap">
-          <span className="l-tab">٠٦</span>
+          <span className="l-tab">٠٥</span>
           <div className="sec-head"><span className="eyebrow" style={{ color: "var(--brass-soft)" }}>التحقق والاستقلالية</span><h2>لماذا تثق بهذا التقرير؟</h2></div>
           <div className="l-tps">
             <div className="l-tp rev">
@@ -200,7 +187,7 @@ export default function LandingPage() {
       {/* PRICING — قسائم الخدمة */}
       <section className="sec" id="pricing">
         <div className="wrap">
-          <span className="l-tab l-tab-light">٠٧</span>
+          <span className="l-tab l-tab-light">٠٦</span>
           <div className="sec-head"><span className="eyebrow">الأسعار</span><h2>الفحص مجاني. تدفع فقط لفتح التقرير الكامل</h2></div>
           <div className="l-vouchers">
             <div className="l-voucher feat rev"><h3>التقرير الكامل</h3><p className="desc">افتح تفاصيل مخالفاتك وخطة التصحيح.</p><div className="amt"><span className="num">199</span> <small>ريال</small></div><div className="per">لكل تقرير</div><ul><li><span className="ck">✓</span> فتح كامل التفاصيل والمراجع</li><li><span className="ck">✓</span> خطة تصحيح مرتّبة زمنياً</li><li><span className="ck">✓</span> ملف PDF جاهز</li></ul><Link className="btn btn-primary btn-block" href="/check">ابدأ بالفحص المجاني</Link></div>
@@ -213,7 +200,7 @@ export default function LandingPage() {
       {/* FAQ */}
       <section className="sec sec-soft" id="faq">
         <div className="wrap">
-          <span className="l-tab l-tab-light">٠٨</span>
+          <span className="l-tab l-tab-light">٠٧</span>
           <div className="sec-head"><span className="eyebrow">الأسئلة الشائعة</span><h2>قبل أن تبدأ</h2></div>
           <div className="faq">
             <details className="qa"><summary>هل الفحص فعلاً مجاني؟</summary><p>نعم. تملأ النموذج وتشاهد مؤشر امتثالك وعدد الثغرات وأسماءها دون أي دفع. تدفع فقط إن قرّرت فتح تفاصيل المخالفات وخطة التصحيح.</p></details>
@@ -238,7 +225,7 @@ export default function LandingPage() {
 
       <footer className="foot"><div className="foot-in">
         <div className="brand" style={{ fontSize: "1rem" }}>مُمتثِل <span className="ai">AI</span> — من <b style={{ color: "var(--brass-soft)", fontWeight: 700 }}>ARKANE&nbsp;AI</b></div>
-        <div>الشروط · سياسة الخصوصية · واتساب: <span className="num" dir="ltr">+966 56 583 3185</span></div>
+        <div>الشروط · سياسة الخصوصية · <Link href="/refund" style={{ color: "var(--brass-soft)" }}>سياسة الاسترجاع والاسترداد</Link> · واتساب: <span className="num" dir="ltr">+966 56 583 3185</span></div>
         <div className="foot-legal">مؤسسة فيصل ناصر عسيري · سجل تجاري <span className="num">{crNumber}</span> · موثّق في المركز السعودي للأعمال — شهادة توثيق التجارة الإلكترونية رقم <span className="num">{authNumber}</span></div>
       </div></footer>
 
