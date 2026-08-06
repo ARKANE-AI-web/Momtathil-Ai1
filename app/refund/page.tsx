@@ -20,7 +20,7 @@ export default function RefundPolicyPage() {
       <main className="stage">
         <div className="report" style={{ background: "#fff", borderRadius: 14, border: "1px solid var(--green-line)", padding: "34px 30px", color: "var(--ink)" }}>
           <h1 style={{ fontFamily: "Tajawal", fontWeight: 900, fontSize: "1.6rem", marginBottom: 6 }}>سياسة الاسترجاع والاسترداد</h1>
-          <p style={{ opacity: .7, fontSize: ".9rem", marginBottom: 26 }}>آخر تحديث: أغسطس 2026 — تُطبَّق هذه السياسة على جميع المشتريات عبر منصة مُمتثِل AI، وفق نظام التجارة الإلكترونية ولائحته التنفيذية في المملكة العربية السعودية.</p>
+          <p style={{ opacity: .7, fontSize: ".9rem", marginBottom: 26 }}>آخر تحديث: أغسطس 2026 — تُطبَّق هذه السياسة على جميع المشتريات عبر منصة مُمتثِل AI، وتُعرض للعميل قبل إتمام الدفع وفق نظام التجارة الإلكترونية ولائحته التنفيذية.</p>
 
           <section style={{ marginBottom: 24 }}>
             <h2 style={{ fontFamily: "Tajawal", fontWeight: 800, fontSize: "1.1rem", marginBottom: 8 }}>١. طبيعة الخدمة</h2>
@@ -28,32 +28,17 @@ export default function RefundPolicyPage() {
           </section>
 
           <section style={{ marginBottom: 24 }}>
-            <h2 style={{ fontFamily: "Tajawal", fontWeight: 800, fontSize: "1.1rem", marginBottom: 8 }}>٢. حق الاسترداد خلال ٧ أيام</h2>
-            <p style={{ lineHeight: 2 }}>يحق لك طلب استرداد كامل المبلغ خلال <b>٧ أيام</b> من تاريخ الدفع في أي من الحالات التالية:</p>
-            <ul style={{ lineHeight: 2.2, paddingInlineStart: 22 }}>
-              <li>تعذّر إصدار التقرير أو الوصول إليه بسبب عطل تقني من جهتنا ولم يُحَل خلال ٤٨ ساعة من إبلاغنا.</li>
-              <li>وصول تقرير ناقص المحتوى أو غير قابل للعرض.</li>
-              <li>خصم المبلغ دون إتمام عملية الدفع بنجاح (ازدواج أو خطأ في الخصم).</li>
-            </ul>
+            <h2 style={{ fontFamily: "Tajawal", fontWeight: 800, fontSize: "1.1rem", marginBottom: 8 }}>٢. لا يُسترجع ولا يُسترد بعد فتح التقرير</h2>
+            <p style={{ lineHeight: 2 }}>جميع المبيعات نهائية. <b>لا يمكن استرجاع التقرير أو استرداد قيمته بعد إتمام الدفع وفتح التقرير</b>؛ لكونه محتوى رقمياً يُسلَّم ويُطَّلع عليه فوراً، وهو مستثنى من حق الاسترجاع وفق اللائحة التنفيذية لنظام التجارة الإلكترونية. بإتمامك عملية الدفع فأنت تقرّ بعلمك بهذه السياسة وموافقتك عليها.</p>
           </section>
 
           <section style={{ marginBottom: 24 }}>
-            <h2 style={{ fontFamily: "Tajawal", fontWeight: 800, fontSize: "1.1rem", marginBottom: 8 }}>٣. استثناء المحتوى الرقمي</h2>
-            <p style={{ lineHeight: 2 }}>التقارير التي تم إصدارها بنجاح والوصول إليها وفتحها تُعدّ محتوى رقمياً مستهلكاً، ولا يشملها حق الاسترجاع أو الاسترداد وفق ما تنص عليه اللائحة التنفيذية لنظام التجارة الإلكترونية بشأن المحتوى الرقمي الذي يتم تسليمه والاطلاع عليه فوراً. بإتمامك عملية الدفع فأنت تقرّ بعلمك بهذه السياسة.</p>
-          </section>
-
-          <section style={{ marginBottom: 24 }}>
-            <h2 style={{ fontFamily: "Tajawal", fontWeight: 800, fontSize: "1.1rem", marginBottom: 8 }}>٤. طريقة تقديم الطلب</h2>
-            <p style={{ lineHeight: 2 }}>لتقديم طلب استرداد، تواصل معنا عبر واتساب على الرقم <span className="num" dir="ltr">+966 56 583 3185</span> مع ذكر البريد الإلكتروني المستخدم في الشراء ورقم مرجع عملية الدفع من ميسّر (Moyasar). نراجع الطلبات خلال يومي عمل.</p>
-          </section>
-
-          <section style={{ marginBottom: 24 }}>
-            <h2 style={{ fontFamily: "Tajawal", fontWeight: 800, fontSize: "1.1rem", marginBottom: 8 }}>٥. آلية إرجاع المبلغ</h2>
-            <p style={{ lineHeight: 2 }}>عند قبول الطلب، يُعاد المبلغ كاملاً عبر ميسّر إلى نفس البطاقة أو وسيلة الدفع المستخدمة، ويصل خلال <b>٣ إلى ٧ أيام عمل</b> بحسب جهة إصدار البطاقة.</p>
+            <h2 style={{ fontFamily: "Tajawal", fontWeight: 800, fontSize: "1.1rem", marginBottom: 8 }}>٣. استثناء وحيد: عطل تقني من جهتنا</h2>
+            <p style={{ lineHeight: 2 }}>إذا خُصم المبلغ ولم يصلك التقرير إطلاقاً بسبب عطل تقني من جهتنا، تواصل معنا خلال ٧ أيام من الدفع عبر واتساب <span className="num" dir="ltr">+966 56 583 3185</span> مع رقم مرجع عملية الدفع من ميسّر (Moyasar)، وسنُصدر تقريرك فوراً أو نعيد المبلغ كاملاً إلى نفس وسيلة الدفع خلال ٣ إلى ٧ أيام عمل.</p>
           </section>
 
           <section>
-            <h2 style={{ fontFamily: "Tajawal", fontWeight: 800, fontSize: "1.1rem", marginBottom: 8 }}>٦. بيانات المتجر</h2>
+            <h2 style={{ fontFamily: "Tajawal", fontWeight: 800, fontSize: "1.1rem", marginBottom: 8 }}>٤. بيانات المتجر</h2>
             <p style={{ lineHeight: 2 }}>مؤسسة فيصل ناصر عسيري · سجل تجاري رقم <span className="num">7054904631</span> · موثّق في المركز السعودي للأعمال — شهادة توثيق التجارة الإلكترونية رقم <span className="num">0000314992</span>.</p>
           </section>
         </div>
