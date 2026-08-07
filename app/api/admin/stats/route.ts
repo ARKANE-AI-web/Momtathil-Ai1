@@ -43,6 +43,7 @@ export async function GET(req: NextRequest) {
     });
   } catch (e) {
     console.error("admin stats error:", e);
-    return NextResponse.json({ error: "تعذّر جلب الإحصاءات — حاول مجدداً" }, { status: 500 });
+    const detail = e instanceof Error ? e.message : String(e);
+    return NextResponse.json({ error: `تعذّر جلب الإحصاءات — السبب: ${detail}` }, { status: 500 });
   }
 }
