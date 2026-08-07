@@ -260,10 +260,11 @@ export async function getAdminStats(): Promise<AdminStats> {
   const sb = getSupabase();
   if (sb) {
     const count = async (table: string, filter?: { col: string; val: string }) => {
-      let q = sb.from(table).select("id", { count: "exact", head: true });
+      // بدون head:true — طلبات HEAD تُخفي نص الخطأ من PostgREST ونعرف السبب الحقيقي
+      let q = sb.from(table).select("id", { count: "exact" }).limit(0);
       if (filter) q = q.eq(filter.col, filter.val);
       const { count: c, error } = await q;
-      if (error) throw new Error(`${table} count failed: ${error.message}`);
+      if (error) throw new Error(`${table} count failed: ${error.message} (${error.code ?? "no-code"})`);
       return c ?? 0;
     };
 
