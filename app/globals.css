@@ -467,3 +467,20 @@ button{font-family:inherit; cursor:pointer; border:none; background:none}
   /* وضع الملخص التنفيذي: الغلاف + الملخص فقط، دون تفاصيل المدفوع ولا قائمة الثغرات */
   body.print-summary .premium-zone, body.print-summary .found-block { display: none !important; }
 }
+
+
+/* شريط CTA ثابت أسفل الجوال — يحوّل زوار الإعلانات مباشرة للفحص */
+.sticky-cta { display: none; }
+@media (max-width: 820px) {
+  .sticky-cta {
+    display: flex; align-items: center; justify-content: center;
+    position: fixed; bottom: 0; right: 0; left: 0; z-index: 40;
+    background: var(--green, #15A07C); color: #fff;
+    font-family: 'Tajawal', sans-serif; font-weight: 800; font-size: 1.05rem;
+    padding: 15px 20px; text-decoration: none; text-align: center;
+    box-shadow: 0 -6px 24px rgba(6,19,15,.28);
+  }
+  .sticky-cta:active { filter: brightness(.92); }
+  .wa-btn { bottom: 74px !important; }
+  .foot { padding-bottom: 90px; }
+}

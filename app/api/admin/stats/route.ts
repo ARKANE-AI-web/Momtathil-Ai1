@@ -34,7 +34,14 @@ export async function GET(req: NextRequest) {
   }
 
   try {
-    const stats = await getAdminStats();
+    // أخطاء الاتصال بقاعدة البيانات عابرة غالباً — إعادة محاولة واحدة قبل الفشل
+    let stats;
+    try {
+      stats = await getAdminStats();
+    } catch {
+      await new Promise((r) => setTimeout(r, 400));
+      stats = await getAdminStats();
+    }
     return NextResponse.json({
       ...stats,
       priceSar: REPORT_PRICE_HALALAS / 100,

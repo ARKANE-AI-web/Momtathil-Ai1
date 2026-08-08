@@ -229,6 +229,8 @@ export default function LandingPage() {
         <div className="foot-legal">مؤسسة فيصل ناصر عسيري · سجل تجاري <span className="num">{crNumber}</span> · موثّق في المركز السعودي للأعمال — شهادة توثيق التجارة الإلكترونية رقم <span className="num">{authNumber}</span></div>
       </div></footer>
 
+      <Link href="/check" className="sticky-cta">افحص منشأتك مجاناً — دقيقتين فقط</Link>
+
       <a className="wa-btn" href="https://wa.me/966565833185" target="_blank" aria-label="تواصل واتساب">
         <svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.5 14.4c-.3-.2-1.7-.9-2-1s-.5-.2-.7.1-.8 1-.9 1.2-.3.2-.6.1a8 8 0 0 1-2.4-1.5 9 9 0 0 1-1.6-2c-.2-.3 0-.5.1-.6l.5-.5.3-.5v-.5L8.5 7c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3A2.9 2.9 0 0 0 5.8 9c0 1.3.9 2.5 1 2.7s1.9 2.9 4.6 4c1.7.7 2.3.8 3.1.7.5-.1 1.7-.7 1.9-1.4s.2-1.2.2-1.4-.3-.2-.6-.3M12 2a10 10 0 0 0-8.5 15.3L2 22l4.8-1.3A10 10 0 1 0 12 2"/></svg>
       </a>
