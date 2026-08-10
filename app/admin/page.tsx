@@ -1,9 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 
 interface SaleRow { business: string; activity: string; score: number | null; created_at: string | null }
+interface DayRow { date: string; individual: number; b2b: number; revenueSar: number }
 interface Stats {
   totalLeads: number;
   totalReports: number;
@@ -13,44 +15,43 @@ interface Stats {
   revenueSar: number;
   conversionRate: number;
   recentSales: SaleRow[];
+  b2b?: { activeSubscriptions: number; pendingCommissionsSar: number; dailySales30: DayRow[] };
 }
 
-const KEY_STORAGE = "momtathil_admin_key";
-
 export default function AdminPage() {
-  const [key, setKey] = useState("");
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
+  const router = useRouter();
   const [stats, setStats] = useState<Stats | null>(null);
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(true);
 
-  async function load(k: string) {
+  const load = useCallback(async () => {
     setError("");
     setLoading(true);
     try {
-      const res = await fetch("/api/admin/stats", { headers: { "x-admin-key": k }, cache: "no-store" });
+      const res = await fetch("/api/admin/stats", { cache: "no-store" });
+      if (res.status === 401) { router.replace("/admin/login"); return; }
       const json = (await res.json().catch(() => null)) as any;
       if (!res.ok || !json) throw new Error(json?.error || "تعذّر جلب الإحصاءات");
-      sessionStorage.setItem(KEY_STORAGE, k);
       setStats(json as Stats);
     } catch (e) {
-      sessionStorage.removeItem(KEY_STORAGE);
       setError(e instanceof Error ? e.message : "حدث خطأ غير متوقع");
     } finally {
       setLoading(false);
     }
+  }, [router]);
+
+  useEffect(() => { load(); }, [load]);
+
+  async function logout() {
+    await fetch("/api/admin/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "logout" }),
+    });
+    router.replace("/admin/login");
   }
 
-  useEffect(() => {
-    const saved = sessionStorage.getItem(KEY_STORAGE);
-    if (saved) { setKey(saved); load(saved); }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  function logout() {
-    sessionStorage.removeItem(KEY_STORAGE);
-    setStats(null);
-    setKey("");
-  }
+  const maxRev = Math.max(1, ...(stats?.b2b?.dailySales30 ?? []).map((d) => d.revenueSar));
 
   return (
     <>
@@ -59,86 +60,62 @@ export default function AdminPage() {
           <svg className="seal-mark" viewBox="0 0 40 40" fill="none"><circle cx="20" cy="20" r="18" stroke="#C9A55E" strokeWidth="1.5"/><path d="M14 20.5l4 4 8-9" stroke="#E3C892" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"/></svg>
           مُمتثِل <span className="ai">AI</span> — لوحة المالك
         </div>
-        <Link href="/" className="app-close" aria-label="إغلاق">✕</Link>
+        <button className="app-close" style={{ border: "none", background: "none", cursor: "pointer", fontSize: ".85rem" }} onClick={logout}>خروج</button>
       </div>
 
-      <div className="stage">
-        <div className="fade">
-          {!stats && (
-            <>
-              <div className="form-head"><h2>لوحة تحكم المالك</h2><p>أدخل مفتاح الأدمن لعرض المبيعات والإيرادات الفعلية</p></div>
-              <div className="fsec">
-                <div className="grid2">
-                  <div className="field span">
-                    <label>مفتاح الأدمن</label>
-                    <input
-                      type="password"
-                      dir="ltr"
-                      style={{ textAlign: "right" }}
-                      value={key}
-                      placeholder="••••••••••••"
-                      onChange={(e) => setKey(e.target.value)}
-                      onKeyDown={(e) => e.key === "Enter" && key.trim() && load(key.trim())}
-                    />
+      <div className="adm-nav">
+        <Link href="/admin" className="act">الإحصاءات</Link>
+        <Link href="/admin/orders">الطلبات</Link>
+        <Link href="/admin/partners">الشركاء</Link>
+        <Link href="/admin/b2b">المكاتب</Link>
+      </div>
+
+      <div className="stage bz-stage">
+        {loading && <div className="wait-box"><div className="spin-s"></div><p>جارٍ التحميل…</p></div>}
+        {error && <div className="pw-error" role="alert">{error} — <button className="bz-link-btn" onClick={load}>أعد المحاولة</button></div>}
+
+        {stats && (
+          <>
+            <div className="adm-cards">
+              <div className="adm-card"><span>إجمالي الإيراد</span><b className="num">{stats.revenueSar.toLocaleString("en-US")}</b><i>ر.س</i></div>
+              <div className="adm-card"><span>تقارير مدفوعة</span><b className="num">{stats.paidReports}</b><i>من {stats.totalReports} فحصاً</i></div>
+              <div className="adm-card"><span>معدل التحويل</span><b className="num">{stats.conversionRate}٪</b><i>فحص → دفع</i></div>
+              <div className="adm-card"><span>عملاء محتملون</span><b className="num">{stats.totalLeads}</b><i>بريد مسجّل</i></div>
+              <div className="adm-card"><span>اشتراكات مكاتب فعّالة</span><b className="num">{stats.b2b?.activeSubscriptions ?? 0}</b><i>B2B</i></div>
+              <div className="adm-card"><span>عمولات مستحقة</span><b className="num">{(stats.b2b?.pendingCommissionsSar ?? 0).toLocaleString("en-US")}</b><i>ر.س — <Link href="/admin/partners" style={{ color: "inherit" }}>الشركاء</Link></i></div>
+            </div>
+
+            <div className="fsec">
+              <div className="fsec-title"><span className="n">٣٠ يوماً</span> المبيعات اليومية (ر.س)</div>
+              <div className="adm-chart">
+                {(stats.b2b?.dailySales30 ?? []).map((d) => (
+                  <div key={d.date} className="adm-bar-col" title={`${d.date} — ${d.revenueSar} ر.س (أفراد ${d.individual} · مكاتب ${d.b2b})`}>
+                    <i style={{ height: `${Math.max(2, Math.round((d.revenueSar / maxRev) * 100))}%` }}></i>
                   </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="fsec">
+              <div className="fsec-title"><span className="n">الأخيرة</span> المبيعات الأخيرة</div>
+              {stats.recentSales.length === 0 ? (
+                <div className="empty-note">لا مبيعات بعد.</div>
+              ) : (
+                <div className="bz-reports">
+                  {stats.recentSales.map((s, i) => (
+                    <div className="bz-report-row" key={i}>
+                      <div><b>{s.business}</b><div className="bz-report-meta">{s.activity}</div></div>
+                      <div className="bz-report-side">
+                        {s.score !== null && <span className="bz-score">{s.score}٪</span>}
+                        <span className="bz-report-meta">{s.created_at ? new Date(s.created_at).toLocaleDateString("ar-SA-u-ca-gregory") : ""}</span>
+                      </div>
+                    </div>
+                  ))}
                 </div>
-              </div>
-              <div className="form-nav">
-                <button className="btn btn-primary" onClick={() => load(key.trim())} disabled={loading || !key.trim()}>
-                  {loading ? "جارٍ التحقق…" : "ادخل اللوحة"}
-                </button>
-              </div>
-              {error && <div className="pw-error" role="alert">{error}</div>}
-            </>
-          )}
-
-          {stats && (
-            <>
-              <div className="form-head"><h2>أداء المنصة</h2><p>أرقام حقيقية من قاعدة البيانات — تُحدَّث عند كل تحميل</p></div>
-
-              <div className="stat-grid">
-                <div className="stat-card"><div className="stat-num brass num">{stats.revenueSar.toLocaleString("en-US")}</div><div className="stat-lbl">الإيراد (ريال)</div></div>
-                <div className="stat-card"><div className="stat-num num">{stats.paidReports}</div><div className="stat-lbl">مبيعات مؤكدة</div></div>
-                <div className="stat-card"><div className="stat-num num">{stats.totalReports}</div><div className="stat-lbl">تقارير صادرة</div></div>
-                <div className="stat-card"><div className="stat-num num">{stats.totalLeads}</div><div className="stat-lbl">فحوصات (عملاء محتملون)</div></div>
-                <div className="stat-card"><div className="stat-num num">{stats.conversionRate}%</div><div className="stat-lbl">معدل التحويل للدفع</div></div>
-                <div className="stat-card"><div className="stat-num num">{stats.unpaidReports}</div><div className="stat-lbl">تقارير لم تُدفع بعد</div></div>
-              </div>
-
-              <div className="form-head"><h2 style={{ fontSize: "1.3rem" }}>آخر المبيعات</h2></div>
-              <div className="sales-box">
-                {stats.recentSales.length === 0 ? (
-                  <div style={{ padding: "18px", textAlign: "center", color: "var(--text-faint)", fontSize: ".9rem" }}>
-                    لا مبيعات بعد — أول عملية شراء بتظهر هنا فور تأكيدها من ميسّر.
-                  </div>
-                ) : (
-                  <table className="sales-table">
-                    <thead><tr><th>المنشأة</th><th>النشاط</th><th>المؤشر</th><th>التاريخ</th><th>المبلغ</th></tr></thead>
-                    <tbody>
-                      {stats.recentSales.map((s, i) => (
-                        <tr key={i}>
-                          <td><b style={{ color: "var(--text)" }}>{s.business}</b></td>
-                          <td>{s.activity}</td>
-                          <td><span className="num">{s.score ?? "—"}</span></td>
-                          <td>{s.created_at ? new Date(s.created_at).toLocaleDateString("ar-SA-u-ca-gregory", { day: "numeric", month: "short" }) : "—"}</td>
-                          <td><span className="num">{stats.priceSar}</span> ريال</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                )}
-              </div>
-
-              <div className="form-nav" style={{ justifyContent: "space-between" }}>
-                <button className="btn btn-line" onClick={() => load(key.trim())} disabled={loading}>
-                  {loading ? "جارٍ التحديث…" : "↻ حدّث الأرقام"}
-                </button>
-                <button className="btn btn-line" onClick={logout}>خروج</button>
-              </div>
-              <p className="admin-note">هذه اللوحة للمالك فقط ومحمية بمفتاح الأدمن — لا تشارك رابطها ولا المفتاح مع أحد.</p>
-            </>
-          )}
-        </div>
+              )}
+            </div>
+          </>
+        )}
       </div>
     </>
   );

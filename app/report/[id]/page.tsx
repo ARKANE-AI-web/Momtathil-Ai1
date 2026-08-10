@@ -23,11 +23,14 @@ interface TeaserResponse {
   meta: { entityType?: string; activity?: string; region?: string; businessName?: string; contact?: string; createdAt?: string };
   price_sar: number;
 }
+interface ReportBrand { name: string; hasLogo: boolean; userId: string }
 interface PaidResponse extends TeaserResponse {
   violations: ViolationFull[];
   checklist: ChecklistItem[];
   applicable: number;
   compliant: number;
+  /** علامة المكتب البيضاء — تُرجَع مع التقرير المدفوع فقط */
+  brand?: ReportBrand | null;
 }
 
 const SEV_AR: Record<string, string> = { critical: "حرجة", high: "عالية", medium: "متوسطة", low: "منخفضة" };
@@ -165,8 +168,18 @@ export default function ReportPage() {
   const waitingPayment = searchParams.get("payment") === "return" && !paid;
 
   /* ─── مكوّنات العرض ─── */
+  const brand = paid && data?.brand ? data.brand : null;
   const cover = data && (
     <div className="rep-cover">
+      {brand && (
+        <div className="rc-brand">
+          {brand.hasLogo && brand.userId && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={`/api/b2b/logo/${brand.userId}`} alt={`شعار ${brand.name}`} className="rc-brand-logo" />
+          )}
+          <span className="rc-brand-name">{brand.name}</span>
+        </div>
+      )}
       <div className="rc-top">
         <div>
           <h2>تقرير تدقيق الامتثال التنظيمي</h2>
@@ -281,6 +294,11 @@ export default function ReportPage() {
             )}
           </div>
         </div>
+        {brand && (
+          <div className="rep-block rc-issuer">
+            صادر عبر منصة مُمتثِل AI لصالح <b>{brand.name}</b>
+          </div>
+        )}
         <div className="rep-block">
           <div className="rb-title"><span className="bar"></span> إخلاء المسؤولية</div>
           <div className="disc">هذا التقرير أداة دعم قرار <b>إرشادية</b> مبنية على البيانات المُدخلة، وليس استشارة قانونية ولا شهادة رسمية ولا صادراً عن جهة حكومية. تعكس نتائجه الأنظمة المتوفرة في تاريخ الإصدار، والأنظمة عُرضة للتعديل. <b>نطاقات الغرامات استرشادية</b> ويجب التحقق منها لدى الجهات المختصة. لا تضمن المنصة تفادي المخالفات أو اجتياز التفتيش. تُحذف بيانات تقريرك تلقائياً بعد 30 يوماً من إصداره. © ARKANE AI.</div>
@@ -367,7 +385,11 @@ export default function ReportPage() {
                 ? <>ساعد صاحب منشأة آخر — شارك مُمتثِل AI</>
                 : <>نتيجتك أعلاه مجانية بالكامل — شارك مُمتثِل مع صاحب منشأة</>}
             </p>
-            <p className="privacy-note">تُحذف بيانات تقريرك تلقائياً بعد 30 يوماً من إصداره — احتفظ بنسخة PDF.</p>
+            <p className="privacy-note">
+              {brand
+                ? "يُحفظ هذا التقرير طوال مدة اشتراك المكتب ويُحذف تلقائياً بعد انتهائه — احتفظ بنسخة PDF."
+                : "تُحذف بيانات تقريرك تلقائياً بعد 30 يوماً من إصداره — احتفظ بنسخة PDF."}
+            </p>
           </div>
         )}
       </div>

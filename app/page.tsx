@@ -20,7 +20,7 @@ export default function LandingPage() {
           <svg className="seal-mark" viewBox="0 0 40 40" fill="none"><circle cx="20" cy="20" r="18" stroke="#C9A55E" strokeWidth="1.5"/><circle cx="20" cy="20" r="13" stroke="#15A07C" strokeWidth="1.5" strokeDasharray="3 2"/><path d="M14 20.5l4 4 8-9" stroke="#E3C892" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"/></svg>
           <span>مُمتثِل <span className="ai">AI</span></span>
         </div>
-        <div className="nav-links"><a href="#how">كيف يعمل</a><a href="#coverage">التغطية</a><a href="#pricing">الأسعار</a><a href="#faq">الأسئلة</a></div>
+        <div className="nav-links"><a href="#how">كيف يعمل</a><a href="#coverage">التغطية</a><a href="#pricing">الأسعار</a><a href="#faq">الأسئلة</a><Link href="/business">للمكاتب والشركات</Link></div>
         <Link className="btn btn-brass btn-sm" href="/check">افحص مجاناً</Link>
       </div></nav>
 
@@ -206,7 +206,7 @@ export default function LandingPage() {
             <details className="qa"><summary>هل الفحص فعلاً مجاني؟</summary><p>نعم. تملأ النموذج وتشاهد مؤشر امتثالك وعدد الثغرات وأسماءها دون أي دفع. تدفع فقط إن قرّرت فتح تفاصيل المخالفات وخطة التصحيح.</p></details>
             <details className="qa"><summary>هل التقرير بديل عن الاستشارة القانونية؟</summary><p>لا. التقرير أداة دعم قرار إرشادية لاكتشاف الثغرات بسرعة، ولا يُغني عن مراجعة جهة مختصة مرخّصة أو الجهات الحكومية قبل اتخاذ أي إجراء.</p></details>
             <details className="qa"><summary>ما مدى دقة الغرامات؟</summary><p>النطاقات استرشادية مبنية على الاشتراطات المتوفرة في تاريخ الإصدار، والأنظمة عُرضة للتعديل، لذا يجب التحقق من القيم النهائية لدى الجهة المختصة.</p></details>
-            <details className="qa"><summary>هل بياناتي محفوظة؟</summary><p>لا تُحفظ بيانات التحليل بعد إصدار تقريرك إلا بالقدر اللازم نظاماً، وتُعالَج وفق نظام حماية البيانات الشخصية.</p></details>
+            <details className="qa"><summary>هل بياناتي محفوظة؟</summary><p>تُحذف تقارير الأفراد وبيانات فحوصهم تلقائياً بعد 30 يوماً من الإصدار. تقارير المكاتب تُحفظ طوال مدة الاشتراك فقط. سجلات الفواتير تُحفظ 6 سنوات التزاماً بمتطلبات زاتكا. التفاصيل في <Link href="/privacy">سياسة الخصوصية</Link>.</p></details>
           </div>
         </div>
       </section>
@@ -225,7 +225,7 @@ export default function LandingPage() {
 
       <footer className="foot"><div className="foot-in">
         <div className="brand" style={{ fontSize: "1rem" }}>مُمتثِل <span className="ai">AI</span> — من <b style={{ color: "var(--brass-soft)", fontWeight: 700 }}>ARKANE&nbsp;AI</b></div>
-        <div>الشروط · سياسة الخصوصية · <Link href="/refund" style={{ color: "var(--brass-soft)" }}>سياسة الاسترجاع والاسترداد</Link> · واتساب: <span className="num" dir="ltr">+966 56 583 3185</span></div>
+        <div>الشروط · <Link href="/privacy" style={{ color: "var(--brass-soft)" }}>سياسة الخصوصية</Link> · <Link href="/refund" style={{ color: "var(--brass-soft)" }}>سياسة الاسترجاع والاسترداد</Link> · <Link href="/business" style={{ color: "var(--brass-soft)" }}>للمكاتب والشركات</Link> · واتساب: <span className="num" dir="ltr">+966 56 583 3185</span></div>
         <div className="foot-legal">مؤسسة فيصل ناصر عسيري · سجل تجاري <span className="num">{crNumber}</span> · موثّق في المركز السعودي للأعمال — شهادة توثيق التجارة الإلكترونية رقم <span className="num">{authNumber}</span></div>
       </div></footer>
 

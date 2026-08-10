@@ -3,6 +3,7 @@ import { getSessionUser, getActiveSubscription, getLatestSubscription, listDevic
 import { getSupabase } from "@/lib/supabase";
 
 export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
 
 /** GET /api/b2b/me — بيانات البوابة: الحساب + الاشتراك + التقارير + الأجهزة */
 export async function GET(req: NextRequest) {
@@ -34,6 +35,7 @@ export async function GET(req: NextRequest) {
 
     return NextResponse.json({
       user: {
+        id: user.id,
         email: user.email, officeName: user.office_name, brandName: user.brand_name,
         contactName: user.contact_name, phone: user.phone, crNumber: user.cr_number,
         hasLogo: Boolean(user.logo_path), emailVerified: user.email_verified,

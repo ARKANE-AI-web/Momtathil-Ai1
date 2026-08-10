@@ -14,6 +14,8 @@ interface StoredReportData {
   checklist?: unknown[];
   businessName?: string;
   createdAt?: string;
+  /** العلامة البيضاء لتقارير المكاتب — تُرسم فوق التقرير دون المساس بإخلاء المسؤولية */
+  brand?: { name?: string; hasLogo?: boolean; userId?: string };
 }
 
 /**
@@ -59,6 +61,11 @@ export async function GET(req: NextRequest, { params }: { params: { id: string }
     price_sar: REPORT_PRICE_SAR,
   };
 
+  // العلامة البيضاء: لا تُكشف قبل الدفع إطلاقاً (تُرجَع مع التقرير الكامل فقط)
+  const brand = rd.brand && rd.brand.name
+    ? { name: rd.brand.name, hasLogo: !!rd.brand.hasLogo, userId: rd.brand.userId ?? "" }
+    : null;
+
   if (report.payment_status !== "paid") {
     return NextResponse.json(base);
   }
@@ -69,5 +76,6 @@ export async function GET(req: NextRequest, { params }: { params: { id: string }
     compliant: rd.compliant ?? 0,
     violations: rd.violations ?? [],
     checklist: rd.checklist ?? [],
+    brand,
   });
 }
