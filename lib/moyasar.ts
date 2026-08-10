@@ -69,6 +69,39 @@ export async function createInvoice(reportId: string, accessToken: string): Prom
   return { id: invoice.id, url: invoice.url, status: invoice.status };
 }
 
+/** إنشاء فاتورة دفع لباقة شركات (إضافة جديدة — لا يغيّر سلوك createInvoice القائم) */
+export async function createB2bInvoice(opts: {
+  amountHalalas: number;
+  description: string;
+  successUrl: string;
+  backUrl: string;
+  metadata: Record<string, string>;
+}): Promise<MoyasarInvoice> {
+  if (!secret()) throw new Error("MOYASAR_SECRET_KEY غير مضبوط");
+  const res = await fetch(`${MOYASAR_API}/invoices`, {
+    method: "POST",
+    headers: {
+      Authorization: authHeader(),
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      amount: opts.amountHalalas,
+      currency: "SAR",
+      description: opts.description.slice(0, 200),
+      callback_url: opts.successUrl,
+      success_url: opts.successUrl,
+      back_url: opts.backUrl,
+      metadata: opts.metadata,
+    }),
+  });
+  if (!res.ok) {
+    const body = await res.text();
+    throw new Error(`Moyasar b2b invoice failed (${res.status}): ${body}`);
+  }
+  const invoice = (await res.json()) as MoyasarInvoice;
+  return { id: invoice.id, url: invoice.url, status: invoice.status };
+}
+
 export interface VerifiedPayment {
   id: string;
   status: string;
