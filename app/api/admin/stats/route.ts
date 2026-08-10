@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
-import { timingSafeEqual } from "crypto";
-import { getAdminStats } from "@/lib/supabase";
+import { getAdminStats, getSupabase } from "@/lib/supabase";
 import { REPORT_PRICE_HALALAS } from "@/lib/moyasar";
 import { rateLimit, clientIp } from "@/lib/rate-limit";
+import { requireAdmin } from "@/lib/admin-auth";
 
 export const runtime = "nodejs";
 
@@ -21,17 +21,8 @@ export async function GET(req: NextRequest) {
     );
   }
 
-  const expected = (process.env.ADMIN_DASHBOARD_KEY || "").trim();
-  if (!expected) {
-    return NextResponse.json({ error: "ADMIN_DASHBOARD_KEY غير مضبوط في متغيرات البيئة" }, { status: 503 });
-  }
-
-  const provided = (req.headers.get("x-admin-key") || "").trim();
-  const a = Buffer.from(provided, "utf8");
-  const b = Buffer.from(expected, "utf8");
-  if (!provided || a.length !== b.length || !timingSafeEqual(a, b)) {
-    return NextResponse.json({ error: "مفتاح غير صحيح" }, { status: 401 });
-  }
+  const deny = requireAdmin(req);
+  if (deny) return deny;
 
   try {
     // أخطاء الاتصال بقاعدة البيانات عابرة غالباً — إعادة محاولة واحدة قبل الفشل

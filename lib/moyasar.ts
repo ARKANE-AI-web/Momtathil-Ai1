@@ -37,14 +37,16 @@ export interface MoyasarInvoice {
   status: string;
 }
 
-/** إنشاء فاتورة دفع وإرجاع رابطها */
-export async function createInvoice(reportId: string, accessToken: string): Promise<MoyasarInvoice> {
+/** إنشاء فاتورة دفع وإرجاع رابطها (بارامتر refCode اختياري — بدونه نفس المخرج القديم بالحرف) */
+export async function createInvoice(reportId: string, accessToken: string, opts?: { refCode?: string | null }): Promise<MoyasarInvoice> {
   if (!secret()) throw new Error("MOYASAR_SECRET_KEY غير مضبوط");
   assertValidId(reportId, "التقرير");
   assertValidId(accessToken, "الوصول");
   const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/$/, "");
   const rid = encodeURIComponent(reportId);
   const tok = encodeURIComponent(accessToken);
+  const metadata: Record<string, string> = { report_id: reportId };
+  if (opts?.refCode) metadata.ref_code = opts.refCode;
   const res = await fetch(`${MOYASAR_API}/invoices`, {
     method: "POST",
     headers: {
@@ -58,7 +60,7 @@ export async function createInvoice(reportId: string, accessToken: string): Prom
       callback_url: `${siteUrl}/report/${rid}?payment=return&token=${tok}`,
       success_url: `${siteUrl}/report/${rid}?payment=return&token=${tok}`,
       back_url: `${siteUrl}/report/${rid}?token=${tok}`,
-      metadata: { report_id: reportId },
+      metadata,
     }),
   });
   if (!res.ok) {

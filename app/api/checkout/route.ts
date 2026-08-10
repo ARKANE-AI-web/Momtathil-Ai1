@@ -45,7 +45,11 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const invoice = await createInvoice(reportId, report.access_token);
+    // كود الإحالة (إضافة): يُقرأ من كوكي mref ويُمرَّر في metadata دون تغيير السعر
+    const refRaw = req.cookies.get("mref")?.value ?? "";
+    const refCode = /^[a-zA-Z0-9_-]{2,32}$/.test(refRaw) ? refRaw : null;
+
+    const invoice = await createInvoice(reportId, report.access_token, { refCode });
     // تخزين مرجع الفاتورة ليتمكن /api/verify-payment من سؤال ميسّر عنها عند العودة.
     // فشل التخزين لا يمنع الدفع — يبقى الـ webhook مساراً عاملاً.
     try {

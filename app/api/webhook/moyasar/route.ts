@@ -95,19 +95,65 @@ export async function POST(req: NextRequest) {
     if (paymentId) {
       // تحقق مستقل من ميسّر — لا نثق بمحتوى الإشعار وحده
       const payment = await fetchPayment(paymentId);
+
+      // فرع حسابات الشركات (إضافة) — metadata.checkout_id يعني دفعة باقة
+      if (payment.metadata?.checkout_id) {
+        const { fulfillB2bCheckout } = await import("@/lib/b2b-fulfill");
+        const result = await fulfillB2bCheckout({
+          id: payment.id, status: payment.status, amount: payment.amount,
+          metadata: payment.metadata,
+        });
+        return NextResponse.json({ ok: result.ok, reason: result.reason });
+      }
+
       if (payment.status !== "paid" || payment.amount !== REPORT_PRICE_HALALAS) {
         return NextResponse.json({ ignored: true, reason: "not paid or amount mismatch" });
       }
       reportId = payment.metadata?.report_id ?? null;
       verifiedPaymentId = payment.id;
+
+      // عمولة الإحالة على تقارير الأفراد (إضافة)
+      const refCode = payment.metadata?.ref_code;
+      if (refCode && reportId) {
+        try {
+          const { recordIndividualCommission } = await import("@/lib/referral");
+          await recordIndividualCommission(reportId, refCode, REPORT_PRICE_HALALAS / 100);
+        } catch (refErr) {
+          console.error("webhook: individual commission failed:", refErr);
+        }
+      }
     } else if (invoiceId) {
       const invoice = await fetchInvoice(invoiceId);
+
+      // فرع حسابات الشركات: أي دفعة مدفوعة تحمل checkout_id في metadata
+      const paidAny = invoice.payments?.find((p) => p.status === "paid");
+      const b2bMeta = (paidAny?.metadata?.checkout_id ? paidAny.metadata : invoice.metadata?.checkout_id ? invoice.metadata : null) as Record<string, string> | null;
+      if (paidAny && b2bMeta?.checkout_id) {
+        const { fulfillB2bCheckout } = await import("@/lib/b2b-fulfill");
+        const result = await fulfillB2bCheckout({
+          id: paidAny.id, status: paidAny.status, amount: paidAny.amount,
+          metadata: { ...b2bMeta },
+        });
+        return NextResponse.json({ ok: result.ok, reason: result.reason });
+      }
+
       const paidPayment = invoice.payments?.find((p) => p.status === "paid" && p.amount === REPORT_PRICE_HALALAS);
       if (!paidPayment) {
         return NextResponse.json({ ignored: true, reason: "no paid payment on invoice" });
       }
       reportId = paidPayment.metadata?.report_id ?? invoice.metadata?.report_id ?? null;
       verifiedPaymentId = paidPayment.id;
+
+      // عمولة الإحالة على تقارير الأفراد (إضافة)
+      const refCode = paidPayment.metadata?.ref_code ?? invoice.metadata?.ref_code;
+      if (refCode && reportId) {
+        try {
+          const { recordIndividualCommission } = await import("@/lib/referral");
+          await recordIndividualCommission(reportId, refCode, REPORT_PRICE_HALALAS / 100);
+        } catch (refErr) {
+          console.error("webhook: individual commission failed:", refErr);
+        }
+      }
     } else {
       return NextResponse.json({ ignored: true, reason: "unrecognized payload" });
     }
